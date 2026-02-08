@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GamerCash BD | Final Mega Production</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root { --n-cyan: #00f3ff; --n-purple: #bc13fe; --bg: #020617; }
+        * { -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg); color: white; font-family: 'Poppins', sans-serif; height: 100dvh; overflow: hidden; }
+        
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px; }
+        .neon-text { text-shadow: 0 0 10px var(--n-cyan); }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        
+        /* Ad Task Cards */
+        .ad-card { transition: 0.3s; border: 1px solid rgba(255,255,255,0.05); cursor: pointer; }
+        .ad-card:active { transform: scale(0.96); }
+
+        /* Cooldown Animation */
+        #cooldown-overlay { backdrop-filter: blur(25px); background: rgba(0,0,0,0.9); }
+        
+        /* Spin Wheel */
+        #wheel { width: 280px; height: 280px; border-radius: 50%; border: 5px solid #fff; transition: transform 5s cubic-bezier(0.1, 0, 0.1, 1); }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div id="auth-screen" class="fixed inset-0 z-[5000] bg-[#020617] flex flex-col items-center justify-center p-8">
+        <div class="w-24 h-24 bg-gradient-to-tr from-cyan-500 to-purple-600 rounded-3xl flex items-center justify-center shadow-2xl mb-8 animate-bounce">
+            <i class="fas fa-gamepad text-5xl text-white"></i>
+        </div>
+        <h1 class="text-3xl font-black font-cyber mb-2">GAMERCASH <span class="text-neonPurple text-[#bc13fe]">BD</span></h1>
+        <p class="text-gray-400 text-center text-sm mb-10">আপনার ইনকাম ক্লাউডে সেভ থাকবে। ফোন হারিয়ে গেলেও জিমেইল দিয়ে সব ফিরে পাবেন।</p>
+        <button onclick="startApp()" class="w-full max-w-xs py-4 bg-white text-black rounded-2xl font-bold flex items-center justify-center gap-4">
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/action/google.svg" width="20"> Continue with Google
+        </button>
+    </div>
+
+    <div id="app-main" class="hidden h-full flex flex-col">
+        
+        <header class="p-4 border-b border-white/5 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <span class="font-cyber font-bold text-xs tracking-widest text-[#00f3ff]">G-CASH PRO</span>
+            </div>
+            <div onclick="toggleModal('lang-modal')" class="glass px-3 py-1 flex items-center gap-2 cursor-pointer border-white/20">
+                <span id="h-flag">🇺🇸</span> <span id="h-lang" class="text-[10px] font-bold">EN</span>
+            </div>
+        </header>
+
+        <div class="bg-purple-600/10 py-1 border-b border-purple-500/20">
+            <marquee class="text-[10px] font-bold text-purple-400 uppercase">
+                🚀 লিডারবোর্ড পুরস্কার: ১-১০ জন পাবেন নগদ টাকা | ১১-১০০০ জন পাবেন লাকি স্পিন বোনাস!
+            </marquee>
+        </div>
+
+        <main class="flex-1 overflow-y-auto hide-scrollbar p-4 space-y-6 pb-28">
+            
+            <section id="view-home" class="space-y-6">
+                <div class="glass p-6 relative">
+                    <p class="text-[10px] text-gray-400 font-bold tracking-widest mb-1">CURRENT TOKENS</p>
+                    <div class="flex items-end gap-2">
+                        <h2 class="text-5xl font-cyber font-bold" id="main-bal">0.00</h2>
+                        <span class="text-[#00f3ff] font-bold mb-2">GC</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="glass p-3 text-center border-blue-500/20"><p class="text-blue-400 font-bold">15%</p><p class="text-[8px] text-gray-500">LVL 1</p></div>
+                    <div class="glass p-3 text-center border-purple-500/20"><p class="text-purple-400 font-bold">12%</p><p class="text-[8px] text-gray-500">LVL 2</p></div>
+                    <div class="glass p-3 text-center border-yellow-500/20"><p class="text-yellow-400 font-bold">10%</p><p class="text-[8px] text-gray-500">LVL 3</p></div>
+                </div>
+
+                <div class="space-y-2">
+                    <h3 class="text-[10px] font-cyber text-gray-500">WEEKLY TOP PLAYERS</h3>
+                    <div id="lb-box" class="space-y-2"></div>
+                </div>
+            </section>
+
+            <section id="view-tasks" class="hidden space-y-6">
+                <h2 class="text-xl font-cyber font-bold">TASK CENTER</h2>
+
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold text-red-500 flex items-center gap-2"><i class="fab fa-youtube"></i> ইউটিউব টাস্ক (দৈনিক ১০টি)</h3>
+                    <div id="yt-placeholder" class="space-y-2">
+                        </div>
+                </div>
+
+                <div class="space-y-3 pt-4 border-t border-white/5">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-xs font-bold text-yellow-500 uppercase">Google Sponsored Ads</h3>
+                        <span class="text-[10px] text-gray-500" id="g-count">0/80</span>
+                    </div>
+                    <button onclick="watchGoogleAd()" id="g-btn" class="w-full glass p-5 flex items-center justify-between border-yellow-500/30 ad-card">
+                        <div class="flex items-center gap-4">
+                            <i class="fas fa-ad text-3xl text-yellow-500"></i>
+                            <div class="text-left">
+                                <p class="text-xs font-bold uppercase">গুগল প্রিমিয়াম অ্যাড</p>
+                                <p class="text-[9px] text-gray-400">+5 Tokens per Ad</p>
+                            </div>
+                        </div>
+                        <span class="bg-yellow-600 text-black text-[10px] px-3 py-1 rounded-full font-bold uppercase">Watch</span>
+                    </button>
+                </div>
+
+                <div class="space-y-3 pt-4 border-t border-white/5">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-xs font-bold text-cyan-500 uppercase">Platform Extra Ads</h3>
+                        <span class="text-[10px] text-gray-500" id="p-count">0/200</span>
+                    </div>
+                    <button onclick="watchPlatformAd()" class="w-full glass p-5 flex items-center justify-between border-cyan-500/30 ad-card">
+                        <div class="flex items-center gap-4">
+                            <i class="fas fa-video text-3xl text-cyan-500"></i>
+                            <div class="text-left">
+                                <p class="text-xs font-bold uppercase">ছোট ভিডিও অ্যাড</p>
+                                <p class="text-[9px] text-gray-400">+4 Tokens per Ad</p>
+                            </div>
+                        </div>
+                        <span class="bg-cyan-500 text-black text-[10px] px-3 py-1 rounded-full font-bold uppercase">Watch</span>
+                    </button>
+                </div>
+            </section>
+
+            <section id="view-spin" class="hidden flex flex-col items-center py-6 space-y-6">
+                <div class="text-center">
+                    <h2 class="text-2xl font-cyber font-bold text-[#bc13fe]">LUCKY SPIN</h2>
+                    <p class="text-[10px] text-gray-400 uppercase italic">Rank 11 - 1000 Participants Only</p>
+                </div>
+                <div class="relative">
+                    <div class="absolute top-[-10px] left-1/2 -translate-x-1/2 z-10 text-2xl text-yellow-500">▼</div>
+                    <canvas id="wheel"></canvas>
+                </div>
+                <button onclick="spinNow()" id="spin-btn" class="px-12 py-4 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full font-bold shadow-lg">SPIN NOW</button>
+            </section>
+
+            <section id="view-wallet" class="hidden space-y-6">
+                <h2 class="text-xl font-cyber font-bold uppercase">Withdrawal</h2>
+                <div class="glass p-6 space-y-4">
+                    <select id="pay-select" onchange="payAdapt()" class="w-full bg-slate-900 border border-white/10 p-4 rounded-xl outline-none text-sm">
+                        <option value="bkash">Bkash (Personal)</option>
+                        <option value="nagad">Nagad (Personal)</option>
+                        <option value="binance">Binance (USDT TRC20)</option>
+                        <option value="ff">Free Fire (U-ID)</option>
+                        <option value="pubg">PUBG (U-ID)</option>
+                    </select>
+                    <input type="text" id="pay-id" placeholder="Enter Bkash Number" class="w-full bg-slate-900 border border-white/10 p-4 rounded-xl outline-none text-sm">
+                    <input type="number" id="pay-amt" placeholder="Minimum: 1000 GC" class="w-full bg-slate-900 border border-white/10 p-4 rounded-xl outline-none text-sm">
+                    <button onclick="requestOut()" class="w-full py-4 bg-[#00f3ff] text-black font-bold rounded-xl shadow-lg">CONFIRM REQUEST</button>
+                </div>
+            </section>
+        </main>
+
+        <div id="cooldown-overlay" class="hidden fixed inset-0 z-[4000] flex flex-col items-center justify-center p-8 text-center">
+            <i class="fas fa-history text-6xl text-yellow-500 mb-6 animate-spin-slow"></i>
+            <h2 class="text-2xl font-cyber font-bold text-white mb-2 uppercase">অপেক্ষা করুন</h2>
+            <p class="text-gray-400 text-sm mb-8">আপনি টানা ২০টি অ্যাড দেখে ফেলেছেন। সিস্টেমকে অর্গানিক রাখতে এবং গুগল সেফটির জন্য <span class="text-yellow-500 font-bold">১ মিনিট</span> বিরতি নিন।</p>
+            <div class="text-5xl font-cyber text-[#00f3ff]" id="cd-timer">60</div>
+        </div>
+
+        <div id="yt-overlay" class="hidden fixed inset-0 z-[4500] bg-black flex flex-col items-center justify-center p-6 text-center">
+            <div class="w-full aspect-video bg-gray-900 rounded-2xl border border-red-600/50 flex items-center justify-center relative">
+                <i class="fab fa-youtube text-7xl text-red-600"></i>
+                <p class="absolute bottom-4 text-[10px] text-gray-500 uppercase tracking-tighter">YouTube Player Frame (Ad-Ready)</p>
+            </div>
+            <div class="mt-10 w-full space-y-4">
+                <p class="text-sm font-bold text-gray-400 uppercase">ভিডিওটি শেষ না হওয়া পর্যন্ত ব্যাক করবেন না</p>
+                <div class="w-full h-1 bg-white/10 rounded-full overflow-hidden">
+                    <div id="yt-progress" class="h-full bg-red-600 w-0 transition-all duration-1000 linear"></div>
+                </div>
+                <h3 class="text-4xl font-cyber text-white" id="yt-timer">20s</h3>
+            </div>
+        </div>
+
+        <nav class="fixed bottom-0 w-full h-20 bg-[#020617]/95 backdrop-blur-xl border-t border-white/5 flex justify-around items-center px-4 z-40">
+            <div onclick="nav('home')" id="n-home" class="flex flex-col items-center gap-1 text-[#00f3ff] cursor-pointer">
+                <i class="fas fa-home text-lg"></i><span class="text-[8px] font-bold">HOME</span>
+            </div>
+            <div onclick="nav('tasks')" id="n-tasks" class="flex flex-col items-center gap-1 text-gray-500 cursor-pointer">
+                <i class="fas fa-tasks text-lg"></i><span class="text-[8px] font-bold">TASKS</span>
+            </div>
+            <div onclick="nav('spin')" id="n-spin" class="flex flex-col items-center gap-1 text-gray-500 cursor-pointer">
+                <i class="fas fa-dharmachakra text-lg"></i><span class="text-[8px] font-bold">SPIN</span>
+            </div>
+            <div onclick="nav('wallet')" id="n-wallet" class="flex flex-col items-center gap-1 text-gray-500 cursor-pointer">
+                <i class="fas fa-wallet text-lg"></i><span class="text-[8px] font-bold">WALLET</span>
+            </div>
+        </nav>
+    </div>
+
+    <div id="lang-modal" class="hidden fixed inset-0 z-[6000] bg-black/95 p-6 flex flex-col">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="font-cyber text-xl text-[#00f3ff]">GLOBAL SETTINGS</h2>
+            <i class="fas fa-times text-xl" onclick="toggleModal('lang-modal')"></i>
+        </div>
+        <input type="text" id="lang-search" onkeyup="searchCountry()" placeholder="Search 195 countries..." class="w-full bg-white/5 border border-white/10 p-4 rounded-xl outline-none mb-4 text-sm">
+        <div id="lang-list" class="flex-1 overflow-y-auto space-y-2 hide-scrollbar"></div>
+    </div>
+
+    <script>
+        // --- DATA ---
+        let data = { bal: 0, gAds: 0, pAds: 0, rank: 25, lang: 'EN', cdActive: false };
+        const rewards = [50, 100, 200, 300, 50, 150, 100, 250];
+
+        // --- APP START ---
+        function startApp() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-main').classList.remove('hidden');
+            init();
+        }
+
+        function init() {
+            renderYT(); renderLB(); renderLangs(); drawWheel(); updateUI();
+            // Night Guard Simulation
+            document.addEventListener('visibilitychange', () => { if(document.hidden && data.cdActive) alert("Security: Tab switching is not allowed during tasks!"); });
+        }
+
+        function nav(view) {
+            ['home', 'tasks', 'spin', 'wallet'].forEach(v => {
+                document.getElementById('view-'+v).classList.add('hidden');
+                document.getElementById('n-'+v).classList.remove('text-[#00f3ff]');
+                document.getElementById('n-'+v).classList.add('text-gray-500');
+            });
+            document.getElementById('view-'+view).classList.remove('hidden');
+            document.getElementById('n-'+view).classList.add('text-[#00f3ff]');
+        }
+
+        // --- TASK: YOUTUBE ---
+        function renderYT() {
+            const box = document.getElementById('yt-placeholder');
+            for(let i=1; i<=10; i++) {
+                box.innerHTML += `
+                    <div class="glass p-4 flex items-center justify-between border-white/5">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-red-600/10 rounded-lg flex items-center justify-center"><i class="fab fa-youtube text-red-600"></i></div>
+                            <p class="text-xs font-bold uppercase">Video Mission ${i}</p>
+                        </div>
+                        <button onclick="ytPlay(${i})" class="bg-white text-black text-[9px] font-bold px-4 py-2 rounded-lg uppercase">Start Mission</button>
+                    </div>`;
+            }
+        }
+
+        function ytPlay(id) {
+            const over = document.getElementById('yt-overlay');
+            const timer = document.getElementById('yt-timer');
+            const prog = document.getElementById('yt-progress');
+            over.classList.remove('hidden');
+            let s = 20; 
+            let itv = setInterval(() => {
+                s--; timer.innerText = s + "s";
+                prog.style.width = ((20-s)/20*100) + "%";
+                if(s <= 0) {
+                    clearInterval(itv); over.classList.add('hidden');
+                    data.bal += 30; updateUI(); confetti({ particleCount: 50 });
+                }
+            }, 1000);
+        }
+
+        // --- AD LOGIC: GOOGLE + PLATFORM ---
+        function watchGoogleAd() {
+            if(data.gAds >= 80) return alert("গুগল অ্যাডের ডেইলি লিমিট শেষ!");
+            data.gAds++; data.bal += 5; updateUI();
+            if(data.gAds % 20 === 0) startCooldown();
+        }
+
+        function watchPlatformAd() {
+            if(data.pAds >= 200) return alert("প্ল্যাটফর্ম অ্যাডের ডেইলি লিমিট শেষ!");
+            data.pAds++; data.bal += 4; updateUI();
+            alert("Platform Ad Success! +4 Tokens Added.");
+        }
+
+        function startCooldown() {
+            const over = document.getElementById('cooldown-overlay');
+            const timer = document.getElementById('cd-timer');
+            over.classList.remove('hidden');
+            let s = 60;
+            let itv = setInterval(() => {
+                s--; timer.innerText = s;
+                if(s <= 0) { clearInterval(itv); over.classList.add('hidden'); }
+            }, 1000);
+        }
+
+        // --- SPIN ---
+        function drawWheel() {
+            const canvas = document.getElementById('wheel'); const ctx = canvas.getContext('2d');
+            canvas.width = 280; canvas.height = 280; const arc = (Math.PI*2)/8;
+            rewards.forEach((r, i) => {
+                ctx.beginPath(); ctx.fillStyle = i%2==0 ? '#bc13fe' : '#00f3ff';
+                ctx.moveTo(140, 140); ctx.arc(140, 140, 135, i*arc, (i+1)*arc); ctx.fill();
+                ctx.save(); ctx.translate(140, 140); ctx.rotate(i*arc + arc/2);
+                ctx.fillStyle = "white"; ctx.font = "bold 15px Orbitron"; ctx.fillText(r, 70, 5); ctx.restore();
+            });
+        }
+
+        function spinNow() {
+            if(data.rank < 11 || data.rank > 1000) return alert("Only ranks 11-1000 can spin!");
+            const deg = Math.floor(4000 + Math.random() * 4000);
+            document.getElementById('wheel').style.transform = `rotate(${deg}deg)`;
+            setTimeout(() => {
+                const win = rewards[Math.floor((360 - (deg%360)) / (360/8))];
+                data.bal += win; updateUI(); alert("You Won " + win + " GC!");
+            }, 5000);
+        }
+
+        // --- GLOBALIZATION ---
+        const countries = [{n:'Bangladesh', f:'🇧🇩', l:'BN'}, {n:'United States', f:'🇺🇸', l:'EN'}, {n:'India', f:'🇮🇳', l:'HI'}, {n:'Pakistan', f:'🇵🇰', l:'UR'}, {n:'Saudi Arabia', f:'🇸🇦', l:'AR'}];
+        function renderLangs() {
+            const list = document.getElementById('lang-list');
+            countries.forEach(c => {
+                list.innerHTML += `<div onclick="setLang('${c.l}', '${c.f}')" class="glass p-4 flex justify-between cursor-pointer"><span>${c.f} ${c.n}</span><span class="text-xs text-gray-500 uppercase">${c.l}</span></div>`;
+            });
+        }
+        function setLang(l, f) {
+            data.lang = l; document.getElementById('h-flag').innerText = f; document.getElementById('h-lang').innerText = l; toggleModal('lang-modal');
+        }
+
+        // --- UTILS ---
+        function updateUI() {
+            document.getElementById('main-bal').innerText = data.bal.toFixed(2);
+            document.getElementById('g-count').innerText = data.gAds + "/80";
+            document.getElementById('p-count').innerText = data.pAds + "/200";
+        }
+        function toggleModal(id) { document.getElementById(id).classList.toggle('hidden'); }
+        function renderLB() {
+            const items = [{n:'Sifat_88', b:12000}, {n:'Alex_PRO', b:9800}, {n:'Kabir_BD', b:8500}];
+            items.forEach((p, i) => {
+                document.getElementById('lb-box').innerHTML += `<div class="glass p-3 flex justify-between items-center text-[10px] font-bold uppercase"><span class="text-gray-500">#${i+1} ${p.n}</span><span class="text-[#00f3ff]">${p.b} GC</span></div>`;
+            });
+        }
+        function payAdapt() {
+            const m = document.getElementById('pay-select').value;
+            document.getElementById('pay-id').placeholder = m==='binance' ? "USDT Address (TRC20)" : (m==='ff' || m==='pubg' ? "Enter Player U-ID" : "Enter Mobile Number");
+        }
+        function requestOut() {
+            const a = document.getElementById('pay-amt').value;
+            if(data.bal < a || a < 65000) return alert("ব্যালেন্স পর্যাপ্ত নয় (Minimum 65000 GC)");
+            alert("Withdrawal success! Admin will pay within 24 hours.");
+        }
+    </script>
+</body>
+  </html>
